@@ -14,6 +14,8 @@ The owner chooses first.
 - [ ] Old `stat_*` rows are kept forever. Add a retention setting (e.g. delete hourly message buckets older than two years) if the tables grow.
 - [ ] _Low priority, possibly never:_ Quotes: turn plain-language queries into filters ("Bo's quotes from last summer" → person and date range) with an LLM using structured output. A general model fits this better than Jev. It is the only AI search item with a real per-search cost (a full model call, roughly 300–800 tokens in, and slow), so if built: call it only on submit or from the Discord command, and only when the query reads like a sentence rather than keywords; never send the list of people, let the model return the name as written and resolve it with `ResolvePerson`
 
+- [ ] **Require green CI before merging to `main`**: `main` only blocks deletion and force-pushes today (`docs/ci.md` → Repository rules), because the release workflow pushes to `main` with `GITHUB_TOKEN`, which can't bypass a ruleset on a personal repo. Needs either an admin's release token or release notes on GitHub Releases only.
+
 ## Brainstorms
 
 A design discussion comes before any plan.
