@@ -70,10 +70,9 @@ vendor/bin/sail npm run build            # browser tests always use the built as
 vendor/bin/sail composer test:browser
 ```
 
-One-time setup inside Sail (the system libraries are lost when the container is rebuilt; see ROADMAP):
+The Sail image already has Chromium's system libraries (Sail's Dockerfile runs `playwright install-deps`), so they survive a rebuild. The browser itself goes into `node_modules` (`PLAYWRIGHT_BROWSERS_PATH=0`); install it once per checkout:
 
 ```bash
-docker compose exec -u root laravel.test npx playwright install-deps chromium
 vendor/bin/sail npx playwright install chromium
 ```
 
