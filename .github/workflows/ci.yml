@@ -189,6 +189,45 @@ jobs:
           path: tests/Browser/Screenshots
           retention-days: 7
 
+  # Runtime packages ship in the image and the browser bundle, so a known advisory
+  # there fails the build. Dev tooling never ships: its advisories are reported
+  # without failing every PR on upstream release timing; Dependabot opens the fixes.
+  dependency-audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.5'
+          tools: composer:v2
+          coverage: none
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+
+      - name: Composer audit (runtime)
+        run: composer audit --locked --no-dev --abandoned=report
+
+      - name: npm audit (runtime, high and above)
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Composer audit (all, report only)
+        continue-on-error: true
+        run: composer audit --locked --abandoned=report
+
+      - name: npm audit (all, report only)
+        continue-on-error: true
+        run: npm audit --audit-level=high
+
   image:
     runs-on: ubuntu-latest
     steps:

@@ -100,6 +100,7 @@ Everything that is done, moved here from `ROADMAP.md` (which keeps only what is 
 - [x] Quotes: search ignores accents (`f_unaccent`, `hakan` finds _Håkan_) and falls back to close spellings for typos when nothing matches exactly (`Quote::applySearch`, trigram `word_similarity`), on the feed and in `/quote search`
 - [x] Discord: Jev routes @mentions that ask to find a quote ("find the one where Bo talks about IKEA", "who said …?") to the quote search; results are DMed like `/quote search`
 - [x] Global search: the header search box (Ctrl+K, Cmd+K or /) finds quotes, people and events as you type, with keyboard picking; the unused starter-kit `AppHeader` and `AppHeaderLayout` are removed
+- [x] Dependency audit in CI (runtime advisories fail the build, dev ones are reported), and rulesets that stop `main` being deleted or force-pushed and release tags being moved or deleted.
 
 ## Bugs found and fixed along the way
 

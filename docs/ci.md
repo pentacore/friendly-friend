@@ -53,6 +53,10 @@ The image is the same for every deploy: browsers read where Reverb is from the p
 
 semantic-release 26 needs Node 26.13 or newer, newer than the app's Node, so the job runs it pinned through `npx` rather than from `package.json`.
 
+## `dependency-audit` job
+
+Fails the build on a known advisory in a **runtime** package, which ships in the image or the browser bundle: `composer audit --locked --no-dev` and `npm audit --omit=dev --audit-level=high`. The same audits over every package, dev tooling included, run report-only (`continue-on-error`), so an advisory in Pest or Vite doesn't block every pull request until upstream ships a fix; Dependabot opens those. Abandoned packages are reported, not failed (`--abandoned=report`).
+
 ## `image` job
 
 Builds the production `Dockerfile` (target `app`) and runs `php -v` in it, so a broken image fails CI before a deploy.
@@ -64,3 +68,22 @@ Builds the production `Dockerfile` (target `app`) and runs `php -v` in it, so a 
 ## Dependabot
 
 `.github/dependabot.yml` opens weekly pull requests for Composer, npm and GitHub Actions. Each waits 5 days after a release (security updates don't wait). Minor and patch updates are grouped per ecosystem and dependency type; majors arrive one by one. Held updates are `ignore` entries with the reason in a comment, listed under "Held dependency updates" in `ROADMAP.md`. A new production package needs the owner's approval first (`.ai/rules/dependencies.md`).
+
+## Repository rules
+
+Two GitHub rulesets, both bypassable by repository admins (to recover from a mistake):
+
+| Ruleset                  | Target         | Blocks                          |
+| ------------------------ | -------------- | ------------------------------- |
+| `main protection`        | `main`         | deleting it, force-pushing      |
+| `release tag protection` | `refs/tags/v*` | deleting, moving, force-pushing |
+
+So a release tag always points at the commit semantic-release stamped, and the image for that version always matches it.
+
+**Pull requests and green CI are not required on `main`, on purpose (owner's decision, 2026-11-28).** The release workflow pushes its `chore(release)` commit straight to `main` with `GITHUB_TOKEN`, and on a personal repository that token can't be allowed to bypass a ruleset, so requiring checks would break releases. Until that changes (a release token from an admin, or release notes only on GitHub Releases), don't merge a pull request before its checks are green.
+
+```bash
+gh api repos/pentacore/friendly-friend/rulesets -q '.[] | "\(.id) \(.name) \(.enforcement)"'
+gh api repos/pentacore/friendly-friend/rulesets/<id>                       # inspect one
+gh api -X PUT repos/pentacore/friendly-friend/rulesets/<id> --input body.json   # replace it (full body)
+```

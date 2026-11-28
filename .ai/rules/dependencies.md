@@ -17,6 +17,10 @@ Approved since 2026-11-27:
 
 - (none yet)
 
+## Runtime advisories fail CI
+
+The `dependency-audit` CI job fails on a known advisory in a production Composer or npm package (`--no-dev`, `--omit=dev`, high and above). Fix it by updating the package, not by loosening the audit. Advisories in dev packages are only reported.
+
 ## Held updates say why
 
 Dependabot opens weekly pull requests for Composer, npm and GitHub Actions, waiting 5 days after a release (security updates don't wait). Minor and patch updates come grouped per ecosystem and dependency type, majors one by one. When an update has to be held, add an `ignore` entry to `.github/dependabot.yml` with a comment naming the upstream issue that lifts it, and list it under "Held dependency updates" in `ROADMAP.md`.
