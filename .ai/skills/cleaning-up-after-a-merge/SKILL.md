@@ -40,12 +40,13 @@ From the main checkout (`/home/penta/friendly-friend`), never from inside the wo
 
 ```bash
 git worktree remove .claude/worktrees/<name>
+git fetch origin
+git merge-base --is-ancestor <branch> origin/main && git branch -D <branch>
 git push origin --delete <branch>
-git branch -d <branch>
 git fetch --prune origin
 ```
 
-`git branch -d` refuses a branch that isn't merged: that's the point, don't switch to `-D` without checking step 1 again. GitHub may have deleted the remote branch on merge already; then the `push --delete` fails harmlessly.
+Check the branch against `origin/main` yourself, as above, rather than trusting `git branch -d`. That compares with the main checkout's local `main`, which is often behind GitHub, or with the branch's upstream, which is gone once the remote branch is deleted, so it refuses branches that are fully merged. When `merge-base --is-ancestor` fails, the branch has commits that aren't on `main`: stop and say so, don't delete it. Pull requests here are merged with merge commits; a squash-merged branch would also fail this check, so confirm with `gh pr view` before deleting one. GitHub may have deleted the remote branch on merge already; then the `push --delete` fails harmlessly.
 
 ## 5. Say what you did
 
