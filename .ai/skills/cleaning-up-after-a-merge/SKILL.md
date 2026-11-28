@@ -23,13 +23,16 @@ All commands run in the `laravel.test` container (`docker exec -u sail friendly-
 
 ## 3. Drop your test databases
 
-The worktree's database and the copies parallel runs made, nothing else:
+The worktree's database and the copies parallel runs made, nothing else. This drops each one on its own line, then counts what's left (it should print 0):
 
 ```bash
-docker exec friendly-friend-pgsql-1 psql -U sail -d postgres -Atc "select datname from pg_database where datname = 'testing_<name>' or datname like 'testing\_<name>\_test\_%'"
+Q="select datname from pg_database where datname = 'testing_<name>' or datname like 'testing\_<name>\_test\_%'"
+docker exec friendly-friend-pgsql-1 psql -U sail -d postgres -Atc "$Q" \
+  | while IFS= read -r db; do docker exec friendly-friend-pgsql-1 psql -U sail -d postgres -qc "DROP DATABASE \"$db\""; done
+docker exec friendly-friend-pgsql-1 psql -U sail -d postgres -Atc "$Q" | wc -l
 ```
 
-Drop each one it lists with `DROP DATABASE "<datname>"`, then run the query again: it should list nothing.
+Don't loop over the list with `for db in $list`: zsh doesn't split an unquoted variable, so that runs one `DROP` with every name in it.
 
 ## 4. Remove the worktree and the branch
 
